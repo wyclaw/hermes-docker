@@ -1,0 +1,45 @@
+services:
+  hermes-agent:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes-agent
+    restart: unless-stopped
+    command: gateway run
+    environment:
+      - API_SERVER_HOST=0.0.0.0
+      - API_SERVER_PORT=8642
+      # Add your LLM keys here or via 'hermes config' later
+      - OPENROUTER_API_KEY=your_key_here 
+    volumes:
+      - hermes_data:/opt/data
+    networks:
+      - hermes-net
+
+  caddy:
+    image: caddy:latest
+    container_name: caddy-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - hermes-net
+    depends_on:
+      - hermes-agent
+
+networks:
+  hermes-net:
+    driver: bridge
+
+volumes:
+  hermes_data:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      # Specify the absolute path on your host machine
+      device: '/workspaces/hermes-docker/hermes_data'
+  caddy_data:
+  caddy_config:

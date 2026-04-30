@@ -1,0 +1,8 @@
+# Caddyfile
+:80 {
+    reverse_proxy hermes-agent:18789 {
+        header_up -X-Forwarded-For
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
